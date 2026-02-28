@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>IESTER – Service UE Universitaires</title>
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"/>
+    <style>
+        :root {
+            --bg: #0d1117;
+            --surface: #161b22;
+            --border: #30363d;
+            --accent: #58a6ff;
+            --accent2: #3fb950;
+            --text: #e6edf3;
+            --muted: #8b949e;
+            --error: #f85149;
+            --glow: 0 0 20px rgba(88,166,255,0.15);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Sora', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px;
+            background-image: radial-gradient(ellipse at 20% 50%, rgba(88,166,255,0.05) 0%, transparent 60%),
+            radial-gradient(ellipse at 80% 20%, rgba(63,185,80,0.04) 0%, transparent 50%);
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 48px;
+            animation: fadeDown 0.6s ease both;
+        }
+
+        header .badge {
+            display: inline-block;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            color: var(--accent);
+            background: rgba(88,166,255,0.1);
+            border: 1px solid rgba(88,166,255,0.3);
+            border-radius: 20px;
+            padding: 4px 14px;
+            margin-bottom: 16px;
+            letter-spacing: 1px;
+        }
+
+        header h1 {
+            font-size: clamp(1.6rem, 4vw, 2.4rem);
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            background: linear-gradient(135deg, #e6edf3 0%, #58a6ff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        header p {
+            margin-top: 10px;
+            color: var(--muted);
+            font-size: 0.9rem;
+            font-weight: 300;
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 32px;
+            width: 100%;
+            max-width: 560px;
+            box-shadow: var(--glow);
+            animation: fadeUp 0.6s ease both;
+        }
+
+        .card + .card {
+            margin-top: 20px;
+            animation-delay: 0.1s;
+        }
+
+        .card-title {
+            font-size: 0.75rem;
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .search-row {
+            display: flex;
+            gap: 12px;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--text);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem;
+            padding: 12px 16px;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        input[type="text"]:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(88,166,255,0.15);
+        }
+
+        input[readonly] {
+            color: var(--muted);
+            cursor: default;
+        }
+
+        input[readonly]:focus {
+            border-color: var(--border);
+            box-shadow: none;
+        }
+
+        button {
+            background: var(--accent);
+            color: #0d1117;
+            border: none;
+            border-radius: 10px;
+            padding: 12px 22px;
+            font-family: 'Sora', sans-serif;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s, box-shadow 0.2s;
+            white-space: nowrap;
+        }
+
+        button:hover {
+            background: #79c0ff;
+            box-shadow: 0 0 16px rgba(88,166,255,0.4);
+        }
+
+        button:active { transform: scale(0.97); }
+
+        button.loading {
+            opacity: 0.7;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+
+        .fields-grid {
+            display: grid;
+            grid-template-columns: 140px 1fr;
+            gap: 14px;
+            align-items: center;
+        }
+
+        .fields-grid label {
+            font-size: 0.82rem;
+            color: var(--muted);
+            font-weight: 400;
+            text-align: right;
+            padding-right: 8px;
+        }
+
+        .status-bar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 20px;
+            font-size: 0.8rem;
+            font-family: 'JetBrains Mono', monospace;
+            min-height: 24px;
+        }
+
+        .status-bar .dot {
+            width: 8px; height: 8px;
+            border-radius: 50%;
+            background: var(--muted);
+            flex-shrink: 0;
+        }
+
+        .status-bar.success .dot { background: var(--accent2); box-shadow: 0 0 6px var(--accent2); }
+        .status-bar.error .dot   { background: var(--error);   box-shadow: 0 0 6px var(--error); }
+        .status-bar.loading .dot {
+            background: var(--accent);
+            animation: pulse 1s infinite;
+        }
+
+        .status-bar span { color: var(--muted); }
+        .status-bar.success span { color: var(--accent2); }
+        .status-bar.error span   { color: var(--error); }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        @keyframes fadeDown {
+            from { opacity: 0; transform: translateY(-16px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(16px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .result-card {
+            opacity: 0.4;
+            transition: opacity 0.4s;
+        }
+
+        .result-card.active { opacity: 1; }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="badge">JAX-RS · REST · XMLHttpRequest</div>
+    <h1>Service UE Universitaires</h1>
+    <p>Interrogez le service web Java pour récupérer une Unité d'Enseignement</p>
+</header>
+
+<!-- Search card -->
+<div class="card">
+    <div class="card-title">🔍 Recherche par code UE</div>
+    <div class="search-row">
+        <input type="text" id="code" placeholder="Ex: INFO101" />
+        <button onclick="getUEDetails()" id="searchBtn">Rechercher</button>
+    </div>
+    <div class="status-bar" id="statusBar">
+        <div class="dot"></div>
+        <span>En attente d'une recherche...</span>
+    </div>
+</div>
+
+<!-- Result card -->
+<div class="card result-card" id="resultCard">
+    <div class="card-title">📋 Détails de l'Unité d'Enseignement</div>
+    <div class="fields-grid">
+        <label for="codeResult">Code :</label>
+        <input type="text" id="codeResult" readonly placeholder="—" />
+
+        <label for="domaine">Domaine :</label>
+        <input type="text" id="domaine" readonly placeholder="—" />
+
+        <label for="responsable">Responsable :</label>
+        <input type="text" id="responsable" readonly placeholder="—" />
+
+        <label for="credits">Crédits :</label>
+        <input type="text" id="credits" readonly placeholder="—" />
+
+        <label for="semestre">Semestre :</label>
+        <input type="text" id="semestre" readonly placeholder="—" />
+    </div>
+</div>
+
+<script>
+    // ============================================================
+    // CONFIGURATION — Change this URL to match your server
+    // ============================================================
+    var BASE_URL = "http://localhost:8089/Gestion_UE_VF_war_exploded/rest/UE/interoperabilite/";
+
+    // XMLHttpRequest object (created once, reused)
+    var xmlhttp = new XMLHttpRequest();
+
+    // ============================================================
+    // Called when the user clicks "Rechercher"
+    // ============================================================
+    function getUEDetails() {
+        var code = document.getElementById("code").value.trim();
+
+        // Basic validation
+        if (!code) {
+            setStatus("error", "Veuillez saisir un code UE.");
+            return;
+        }
+
+        var url = BASE_URL + encodeURIComponent(code);
+
+        setStatus("loading", "Envoi de la requête vers le serveur...");
+        document.getElementById("searchBtn").classList.add("loading");
+
+        // Define the callback BEFORE sending
+        xmlhttp.onreadystatechange = handleResponse;
+
+        // Open & send the GET request (asynchronous = true)
+        xmlhttp.open("GET", url, true);
+        xmlhttp.send(null);
+    }
+
+    // ============================================================
+    // Callback: handles the server response
+    // ============================================================
+    function handleResponse() {
+        if (xmlhttp.readyState === 4) {                   // Response fully received
+            document.getElementById("searchBtn").classList.remove("loading");
+
+            if (xmlhttp.status === 200) {                   // HTTP 200 OK
+                var uniteEns = JSON.parse(xmlhttp.responseText);
+
+                // Populate result fields
+                document.getElementById("codeResult").value  = uniteEns.code        || "";
+                document.getElementById("domaine").value     = uniteEns.domaine     || "";
+                document.getElementById("responsable").value = uniteEns.responsable || "";
+                document.getElementById("credits").value     = uniteEns.credits     || "";
+                document.getElementById("semestre").value    = uniteEns.semestre    || "";
+
+                // Show result card and set success status
+                document.getElementById("resultCard").classList.add("active");
+                setStatus("success", "UE récupérée avec succès (HTTP 200)");
+
+            } else {
+                // HTTP error — clear fields and show error
+                clearFields();
+                setStatus("error", "Erreur " + xmlhttp.status + " : " + xmlhttp.statusText);
+            }
+        }
+    }
+
+    // ============================================================
+    // Helpers
+    // ============================================================
+    function setStatus(type, message) {
+        var bar = document.getElementById("statusBar");
+        bar.className = "status-bar " + type;
+        bar.querySelector("span").textContent = message;
+    }
+
+    function clearFields() {
+        ["codeResult","domaine","responsable","credits","semestre"]
+            .forEach(function(id) { document.getElementById(id).value = ""; });
+        document.getElementById("resultCard").classList.remove("active");
+    }
+</script>
+
+</body>
+</html>
